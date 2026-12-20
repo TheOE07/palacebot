@@ -6,7 +6,7 @@ from discord.ext import commands, tasks
 from userbase import User, Userbase
 from database import init_db
 
-from bottoken import token
+from bottoken import token, servers
 
 
 
@@ -50,7 +50,7 @@ async def restart(ctx):
 
 # # SLASH COMMANDS
 
-@bot.slash_command(name="choose", description="choose a random person", guild_ids=[1141865281174651092, 1164718983321235507])
+@bot.slash_command(name="choose", description="choose a random person", guild_ids=servers)
 async def choose(ctx: discord.ApplicationContext, role: discord.Role, noping: discord.Option(bool, description="ping the person chosen?") = False):
     member = random.choice(role.members)
     if noping:
