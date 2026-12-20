@@ -1,0 +1,127 @@
+from discord.ext import commands, tasks
+from datetime import time, datetime, timedelta
+import discord, pytz, re, random, time
+
+from database import *
+
+class Reminders(commands.Cog):
+    TZ = pytz.timezone('Europe/London')
+    def __init__(self, bot):
+        self.bot = bot
+        self.database = bot.database
+        self.check_reminders.start()
+
+    def decode_time(self, time_str):
+        times = {
+            "day(s)": 86400,
+            "d": 86400,
+            "hour(s)": 3600,
+            "h": 3600,
+            "minute(s)": 60,
+            "m": 60,
+            "week(s)": 604800,
+            "w": 604800,
+            "second(s)": 1,
+            "s": 1,
+        }
+        duration = 0
+
+        #allow for multiple time units, e.g. "1 day 2 hours"
+        for unit in times:
+            pattern = r'(\d+)\s*' + unit + r'\b'
+            match = re.search(pattern, time_str)
+            if match:
+                duration += int(match.group(1)) * times[unit]
+
+        return duration
+
+
+    @tasks.loop(seconds=30)
+    async def check_reminders(self):
+        # print("checking reminders")
+        reminders_due = get_reminders_due(int(time.time()))
+        for reminder in reminders_due:
+            user = self.bot.get_user(reminder[1])
+            channel = self.bot.get_channel(reminder[2])
+            await channel.send(f"reminder for {user.mention}: {reminder[3]}")
+            delete_reminder(reminder[0])
+
+    @check_reminders.before_loop
+    async def before_check_reminders(self):
+        await self.bot.wait_until_ready()
+
+    @commands.command()
+    async def dib(self, ctx):
+        next_midnight = datetime.now(self.TZ).replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(days=1)
+        print(f"next midnight timestamp: {next_midnight.timestamp()}")
+
+        add_reminder(ctx.author.id, ctx.channel.id, "dib", int(next_midnight.timestamp()))
+        await ctx.send("dib")
+
+
+    @commands.group()
+    async def reminder(self, ctx):
+        pass
+
+    async def get_reminder(self, ctx, user: discord.User = None):
+        if user is None:
+            user = ctx.author
+            # print("hi")
+        user_reminders = get_user_reminders(user.id)
+        responseEmbed = discord.Embed(title=f"{user.display_name}'s reminders", colour=0x5555ff)
+        if len(user_reminders) == 0:
+            await ctx.send(f"{user.display_name} has no reminders")
+        else:
+            for reminder in user_reminders:
+                reminder_time = f"<t:{int(datetime.fromtimestamp(reminder[3]).timestamp())}:R>"
+                channel = self.bot.get_channel(reminder[1])
+                responseEmbed.add_field(name=f"{reminder[2]} in <#{channel.id}>", value=reminder_time)
+            await ctx.send(embed=responseEmbed)
+
+    @reminder.command()
+    async def get(self, ctx, user: discord.User = None):
+        await self.get_reminder(ctx, user)
+
+    @reminder.command()
+    async def list(self, ctx, user: discord.User = None):
+        await self.get_reminder(ctx, user)
+
+    @reminder.command()
+    async def set(self, ctx, time_str: str, *, reminder_text: str):
+        duration = self.decode_time(time_str)
+        if duration == 0:
+            await ctx.send("Error: invalid time format")
+        else:
+            reminder_time = int(time.time()) + duration
+            add_reminder(ctx.author.id, ctx.channel.id, reminder_text, reminder_time)
+            await ctx.send(f"Reminder set for <t:{reminder_time}:R>")
+
+    @reminder.command()
+    async def add(self, ctx, time_str: str, *, reminder_text: str):
+        print(f"time_str: {time_str}, reminder_text: {reminder_text}")
+        duration = self.decode_time(time_str)
+        if duration == 0:
+            await ctx.send("Error: invalid time format")
+        else:
+            reminder_time = int(time.time()) + duration
+            add_reminder(ctx.author.id, ctx.channel.id, reminder_text, reminder_time)
+            await ctx.send(f"Reminder set for <t:{reminder_time}:R>")
+
+    @commands.command()
+    async def remindme(self, ctx, time_str: str, *, reminder_text: str):
+        print(f"time_str: {time_str}, reminder_text: {reminder_text}")
+        duration = self.decode_time(time_str)
+        if duration == 0:
+            await ctx.send("Error: invalid time format")
+        else:
+            reminder_time = int(time.time()) + duration
+            add_reminder(ctx.author.id, ctx.channel.id, reminder_text, reminder_time)
+            await ctx.send(f"Reminder set for <t:{reminder_time}:R>")
+
+    
+
+def setup(bot):
+    bot.add_cog(Reminders(bot))
+
+# if __name__ == "__main__":
+#     print(Reminders.decode_time("1 day 2 hours"))

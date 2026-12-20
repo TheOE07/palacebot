@@ -1,0 +1,6 @@
+data/
+bottoken.py
+__pycache__/
+commands/__pycache__/
+
+
