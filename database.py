@@ -66,6 +66,23 @@ def get_channel_reminders(channel_id):
             WHERE channel_id = ?
         ''', (channel_id,)).fetchall()
 
+def check_dib(channel_id):
+    with sqlite3.connect(DB_FILE) as conn:
+        return conn.execute('''
+            SELECT reminder_id, user_id, message, reminder_time
+            FROM reminders
+            WHERE channel_id = ? AND message = 'dib'
+        ''', (channel_id,)).fetchall()
+
+def get_all_dibs():
+    with sqlite3.connect(DB_FILE) as conn:
+        return conn.execute('''
+            SELECT user_id, channel_id, reminder_time
+            FROM reminders
+            WHERE message = 'dib'
+        ''').fetchall()
+
+    
 if __name__ == "__main__":
     init_db()
     print(get_reminders_due(999999999999))  # Example usage

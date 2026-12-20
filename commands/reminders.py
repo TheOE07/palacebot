@@ -50,13 +50,40 @@ class Reminders(commands.Cog):
     async def before_check_reminders(self):
         await self.bot.wait_until_ready()
 
-    @commands.command()
-    async def dib(self, ctx):
+    async def add_dib(self, ctx):
         next_midnight = datetime.now(self.TZ).replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(days=1)
         print(f"next midnight timestamp: {next_midnight.timestamp()}")
 
-        add_reminder(ctx.author.id, ctx.channel.id, "dib", int(next_midnight.timestamp()))
-        await ctx.send("dib")
+        check = check_dib(ctx.channel.id)
+        if len(check) > 0:
+            await ctx.send(f"dib already made for <#{ctx.channel.id}> by <@{check[0][1]}>", allowed_mentions=discord.AllowedMentions.none())
+        else:
+            add_reminder(ctx.author.id, ctx.channel.id, "dib", int(next_midnight.timestamp()))
+            await ctx.send("dibbed")
+
+    @commands.command()
+    async def dib(self, ctx):
+        await self.add_dib(ctx)
+
+    @commands.command()
+    async def dibs(self, ctx):
+        await self.add_dib(ctx)
+
+    @commands.command()
+    async def dibses(self, ctx):
+        dibses = get_all_dibs()
+        if len(dibses) == 0:
+            await ctx.send("no dibs made")
+        else:
+            responseEmbed = discord.Embed(title=f"dibs", colour=0xfa6601)
+            for dib in dibses:
+                user = self.bot.get_user(dib[0])
+                channel = self.bot.get_channel(dib[1])
+                responseEmbed.add_field(name=f"<#{channel.id}>", value=f"dib by {user.mention}", inline=False)
+            await ctx.send(embed=responseEmbed)
+
+    # embed.add_field(name=tz_name, value=tz_users_string, inline=False)
+    
 
 
     @commands.group()
