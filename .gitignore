@@ -3,4 +3,4 @@ bottoken.py
 __pycache__/
 commands/__pycache__/
 backup/
-
+.venv/
