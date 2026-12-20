@@ -35,6 +35,10 @@ async def hi(ctx):
     await ctx.reply("Hi")
 
 @bot.command()
+async def bye(ctx):
+    await ctx.reply("Bye")
+
+@bot.command()
 async def choose(ctx, role : discord.Role):
     member = random.choice(role.members)
     await ctx.send(member.display_name)
