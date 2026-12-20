@@ -1,5 +1,5 @@
 
-import discord, re, random
+import discord, re, random, git
 
 from discord.ext import commands, tasks
 
@@ -47,6 +47,18 @@ async def restart(ctx):
         print(bot.is_closed())
     else:
         print("not author")
+
+@bot.command()
+async def update(ctx):
+    isowner = await bot.is_owner(ctx.author)
+
+    if isowner:
+        repo = git.Repo(search_parent_directories=True)
+        repo.remotes.origin.pull()
+        await ctx.send("git pulled")
+    else:
+        await ctx.send("hell nah")
+    
 
 # # SLASH COMMANDS
 
