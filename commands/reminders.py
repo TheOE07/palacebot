@@ -125,7 +125,7 @@ class Reminders(commands.Cog):
 
     @reminder.command()
     async def add(self, ctx, time_str: str, *, reminder_text: str):
-        print(f"time_str: {time_str}, reminder_text: {reminder_text}")
+        # print(f"time_str: {time_str}, reminder_text: {reminder_text}")
         duration = self.decode_time(time_str)
         if duration == 0:
             await ctx.send("Error: invalid time format")
@@ -136,7 +136,7 @@ class Reminders(commands.Cog):
 
     @commands.command()
     async def remindme(self, ctx, time_str: str, *, reminder_text: str):
-        print(f"time_str: {time_str}, reminder_text: {reminder_text}")
+        # print(f"time_str: {time_str}, reminder_text: {reminder_text}")
         duration = self.decode_time(time_str)
         if duration == 0:
             await ctx.send("Error: invalid time format")
